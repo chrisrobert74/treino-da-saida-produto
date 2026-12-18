@@ -408,7 +408,7 @@ const perguntas=[
 {id:"diario",t:"Você anotaria por 30 segundos ao dia esforço, sensação de esvaziamento e estufamento?",o:["Sim","Talvez","Não"]},
 {id:"formato",t:"Para seguir o ritual todo dia, o que você prefere?",o:["Áudio curto","Vídeo curto","Texto com imagem","Tanto faz"]},
 {id:"objetivo",t:"Se a rotina ficasse mais tranquila, o que mudaria primeiro para você?",o:["Menos esforço e menos frustração","Mais confiança fora de casa","Menos estufamento no dia","Uma manhã mais calma"]},
-{id:"alerta",tipo:"multi",t:"Nos últimos meses, você teve algum destes sinais?",s:"Pode marcar mais de um. Esta pergunta serve para orientar você a procurar avaliação profissional, se for o caso.",o:["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora","Mudança súbita do hábito intestinal","Anemia","Vômito ou incapacidade de eliminar gases","Febre junto com distensão importante","Dor pélvica persistente","Nenhum desses","Prefiro não responder"]}
+{id:"alerta",tipo:"multi",t:"Nos últimos meses, você teve algum destes sinais?",s:"Pode marcar mais de um. Esta pergunta serve para orientar você a procurar avaliação profissional, se for o caso.",o:["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora","Mudança súbita do hábito intestinal","Anemia","Vômito ou incapacidade de eliminar gases","Febre junto com distensão importante","Dor pélvica persistente","Nenhum desses sinais","Prefiro não responder"]}
 ];
 const sinais=["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora","Mudança súbita do hábito intestinal","Anemia","Vômito ou incapacidade de eliminar gases","Febre junto com distensão importante","Dor pélvica persistente"];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -449,12 +449,13 @@ function pergunta(p){
   const valor=btn.dataset.op;
   if(p.tipo==="multi"){
    let atual=Array.isArray(respostas[p.id])?[...respostas[p.id]]:[];
-   if(p.id==="alerta"){
-    if(["Nenhum desses","Prefiro não responder"].includes(valor))atual=[valor];
-    else atual=atual.filter(x=>!["Nenhum desses","Prefiro não responder"].includes(x));
+   if(p.id==="alerta"&&["Nenhum desses sinais","Prefiro não responder"].includes(valor)){
+    atual=atual.includes(valor)?[]:[valor];
+   }else{
+    if(p.id==="alerta")atual=atual.filter(x=>!["Nenhum desses sinais","Prefiro não responder"].includes(x));
+    if(atual.includes(valor))atual=atual.filter(x=>x!==valor);
+    else{if(p.max&&atual.length>=p.max)atual.shift();atual.push(valor)}
    }
-   if(atual.includes(valor))atual=atual.filter(x=>x!==valor);
-   else{if(p.max&&atual.length>=p.max)atual.shift();atual.push(valor)}
    respostas[p.id]=atual;render();
   }else{respostas[p.id]=valor;btn.classList.add("on");setTimeout(proxima,160)}
  });
@@ -485,15 +486,14 @@ async function enviar(){
 async function finalizar(){
  progresso.style.width="100%";
  tela.innerHTML=`<h3 class="quiz-pergunta">Organizando suas respostas…</h3><p class="quiz-suave">Um instante, por favor.</p>`;
- if(!await enviar()){
-  tela.innerHTML=`<h3 class="quiz-pergunta">Não foi possível enviar agora</h3><p>Sua conexão pode ter falhado. Toque abaixo para tentar de novo, sem responder tudo outra vez.</p><button class="quiz-cta" id="tentar">Tentar enviar de novo</button>`;
-  document.getElementById("tentar").onclick=finalizar;return;
- }
+ const enviadoOk=await enviar();
+ const avisoEnvio=enviadoOk?"":`<p class="quiz-suave suave">Suas respostas ficaram guardadas nesta página, mas o envio falhou agora. Você pode concluir normalmente e, se quiser, tocar em tentar enviar de novo sem responder tudo outra vez.</p><button class="quiz-secundario secundario" id="tentar-envio">Tentar enviar de novo</button>`;
  if(temAlerta()){
   tela.innerHTML=`<div class="quiz-alerta"><h3 class="quiz-pergunta">Um cuidado importante</h3>
   <p>Você marcou um sinal que merece avaliação profissional presencial, para a sua segurança. Este quiz não consegue opinar sobre o seu caso.</p>
   <p>Se ainda não procurou um profissional de saúde, vale marcar uma avaliação e contar exatamente o que você percebeu. Em caso de dor intensa, sangramento importante, vômito persistente, febre ou incapacidade de eliminar gases, procure atendimento sem esperar.</p>
-  <p>Obrigado por responder. Nenhuma oferta será mostrada nesta sessão.</p></div>`;
+  <p>Obrigado por responder. Nenhuma oferta será mostrada nesta sessão.</p>${avisoEnvio}</div>`;
+  const t=document.getElementById("tentar-envio");if(t)t.onclick=finalizar;
   return;
  }
  tela.innerHTML=`<h3 class="quiz-pergunta">Seu padrão de rotina</h3>
@@ -502,6 +502,7 @@ async function finalizar(){
  <p style="margin:0">O Treino da Saída é um ritual guiado de 21 dias, de 5 a 12 minutos por dia, para organizar horário, postura confortável, respiração, relaxamento geral, fibra dos alimentos na medida, água distribuída e movimento curto, com diário simples para acompanhar esforço, sensação de esvaziamento e estufamento.</p></div>
  <p>Sem chá, sem encher o prato de fibra e sem promessa de resultado. É educação, rotina e bem-estar geral, e não substitui avaliação profissional.</p>
  <p>Agora você pode conhecer os planos Essencial R$ 29,90 e Completo R$ 49,90, com garantia de 7 dias e sinais de alerta antes da compra. Se preferir, deixe seu e-mail para receber o aviso. Ele fica guardado <strong>separado</strong> das suas respostas.</p>
+ ${avisoEnvio}
  <input type="email" id="email" placeholder="Seu e-mail (opcional)" autocomplete="email">
  <label class="quiz-aceite"><input type="checkbox" id="aceite-email"><span>Autorizo receber o aviso de abertura do Treino da Saída. Posso cancelar quando quiser.</span></label>
  <a class="quiz-cta" href="#planos" style="display:block;text-align:center;text-decoration:none">Ver os planos e a garantia de 7 dias</a><button class="quiz-cta" id="com-email" disabled>Quero receber o aviso</button>
@@ -509,7 +510,7 @@ async function finalizar(){
  const campo=document.getElementById("email"),aceite=document.getElementById("aceite-email"),botao=document.getElementById("com-email");
  const validar=()=>{email=campo.value.trim();aceiteEmail=aceite.checked;botao.disabled=!(aceiteEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))};
  campo.oninput=validar;aceite.onchange=validar;
- botao.onclick=()=>concluir(true);document.getElementById("sem-email").onclick=()=>concluir(false);
+ botao.onclick=()=>concluir(true);document.getElementById("sem-email").onclick=()=>concluir(false);const t=document.getElementById("tentar-envio");if(t)t.onclick=finalizar;
 }
 async function concluir(comEmail){
  const fim=document.getElementById("fim");
