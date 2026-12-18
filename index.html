@@ -224,9 +224,22 @@ footer a:hover{color:var(--creme)}
   footer strong,footer a{color:#333}
   .botao,.selo{box-shadow:none}
 }
+
+.menu{position:sticky;top:0;z-index:50;background:rgba(250,246,239,.96);backdrop-filter:blur(8px);border-bottom:1px solid #E3D9C6;padding:12px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-family:Inter,system-ui,sans-serif}
+.menu a{color:#3E5C4B;text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 14px;border-radius:999px}
+.menu a:hover,.menu a.ativo{background:#3E5C4B;color:#FAF6EF}
+.menu .marca-menu{font-family:Fraunces,Georgia,serif;margin-right:auto;color:#3E5C4B}
+@media(max-width:640px){.menu .marca-menu{width:100%;text-align:center;margin:0}}
 </style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#3E5C4B">
 </head>
 <body class="oferta">
+<nav class="menu" aria-label="Menu principal"><span class="marca-menu">Treino da Saída</span><a class="ativo" href="index.html">Início</a><a href="quiz.html">Quiz</a><a href="pesquisa.html">Pesquisa</a><a href="membros.html">Área de membros</a></nav>
+
 <main>
 <p class="marca">Treino da Saída · 21 dias</p>
 <h1>Nem sempre é o que entra. Às vezes, é a <em>saída</em> que aprendeu a travar.</h1>
@@ -238,6 +251,8 @@ footer a:hover{color:var(--creme)}
 </div>
 <p class="placeholder">A apresentadora dos vídeos, Marina, é virtual. Ela não é cliente nem profissional de saúde.</p>
 
+<a class="botao" href="quiz.html">Fazer o quiz de triagem e ver meu padrão</a>
+<p class="placeholder">2 minutos, sem diagnóstico: você responde, vê um resultado personalizado da sua rotina e só depois conhece os planos. Se houver sinal de alerta, o quiz encaminha para avaliação profissional e não oferece compra.</p>
 <a class="botao secundario" href="#como-funciona">Ver como funcionam os 21 dias</a>
 
 <h2>Você se reconhece aqui?</h2>
@@ -282,7 +297,7 @@ footer a:hover{color:var(--creme)}
 <p><strong>Dor intensa, sangramento importante, vômito persistente, febre ou incapacidade de eliminar gases pedem atendimento sem esperar.</strong></p>
 </section>
 
-<h2>Planos</h2>
+<h2 id="planos">Planos</h2>
 
 <div class="planos">
 <div class="plano">
