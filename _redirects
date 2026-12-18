@@ -1,0 +1,9 @@
+# URLs limpas do Treino da Saída
+/oferta        /index.html        200
+/quiz          /quiz.html         200
+/pesquisa      /pesquisa.html     200
+/obrigado      /obrigado.html     200
+/termos        /termos.html       200
+/privacidade   /privacidade.html  200
+/reembolso     /reembolso.html    200
+/membros       /membros/          200
