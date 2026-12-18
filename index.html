@@ -230,6 +230,34 @@ footer a:hover{color:var(--creme)}
 .menu a:hover,.menu a.ativo{background:#3E5C4B;color:#FAF6EF}
 .menu .marca-menu{font-family:Fraunces,Georgia,serif;margin-right:auto;color:#3E5C4B}
 @media(max-width:640px){.menu .marca-menu{width:100%;text-align:center;margin:0}}
+
+/* quiz embutido na home */
+.quiz-card{background:var(--cartao);border:2px solid var(--salvia);border-radius:26px;padding:clamp(24px,4.5vw,34px);margin:34px auto 10px;max-width:680px;box-shadow:var(--sombra);scroll-margin-top:90px}
+.quiz-card .quiz-progresso{height:8px;background:var(--linha);border-radius:99px;overflow:hidden;margin:0 0 22px}
+.quiz-card .quiz-progresso i{display:block;height:100%;width:0;background:var(--terracota);transition:width .3s}
+.quiz-card h2{margin-top:0}
+.quiz-card h2::before{display:none}
+.quiz-pergunta{font-size:1.28rem;margin:.9em 0 .35em}
+.quiz-suave{color:var(--suave);font-size:.92rem}
+.quiz-ops{display:grid;gap:11px;margin-top:16px}
+.quiz-op{font:inherit;text-align:left;padding:16px 18px;border:2px solid var(--linha);border-radius:14px;background:#fff;color:var(--texto);cursor:pointer;min-height:56px}
+.quiz-op:hover:not(:disabled),.quiz-op.on{border-color:var(--salvia);background:var(--salvia-clara)}
+.quiz-op.on{font-weight:650}
+.quiz-op:disabled{opacity:.55;cursor:not-allowed}
+.quiz-cta,.quiz-secundario{display:block;width:100%;margin-top:20px;padding:17px;border-radius:999px;font:650 1rem/1.2 Inter,sans-serif;cursor:pointer;min-height:58px;text-align:center;text-decoration:none}
+.quiz-cta{border:0;background:var(--salvia);color:#fff}
+.quiz-cta:hover{background:var(--salvia-escura);color:#fff}
+.quiz-cta[disabled]{opacity:.45;cursor:not-allowed}
+.quiz-secundario{border:2px solid var(--linha);background:#fff;color:var(--texto)}
+.quiz-voltar{background:none;border:0;color:var(--suave);font:inherit;cursor:pointer;padding:6px 0;margin-bottom:8px}
+.quiz-aceite{display:flex;gap:12px;align-items:flex-start;background:var(--salvia-clara);border-radius:14px;padding:16px;margin-top:18px;cursor:pointer;font-size:.95rem;line-height:1.55}
+.quiz-aceite input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--salvia)}
+.quiz-card input[type=email]{font:inherit;width:100%;padding:16px;border:2px solid var(--linha);border-radius:14px;background:#fff;color:var(--texto)}
+.quiz-destaque{background:var(--salvia-clara);border-left:4px solid var(--terracota);border-radius:0 14px 14px 0;padding:16px 18px;margin:16px 0}
+.quiz-alerta{background:#FDF1E7;border:1px solid #ecd2b8;border-radius:14px;padding:18px}
+.quiz-lista{margin:8px 0 14px;padding-left:22px;list-style:disc}
+.quiz-lista li{margin:7px 0;padding-left:0}
+.quiz-lista li::before{display:none}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -251,8 +279,11 @@ footer a:hover{color:var(--creme)}
 </div>
 <p class="placeholder">A apresentadora dos vídeos, Marina, é virtual. Ela não é cliente nem profissional de saúde.</p>
 
-<a class="botao" href="quiz.html">Fazer o quiz de triagem e ver meu padrão</a>
-<p class="placeholder">2 minutos, sem diagnóstico: você responde, vê um resultado personalizado da sua rotina e só depois conhece os planos. Se houver sinal de alerta, o quiz encaminha para avaliação profissional e não oferece compra.</p>
+<section class="quiz-card" id="quiz-home" aria-label="Quiz de rotina">
+<div class="quiz-progresso" aria-hidden="true"><i id="quiz-progresso"></i></div>
+<div id="quiz-tela" aria-live="polite"></div>
+<p class="quiz-suave" style="text-align:center;margin-top:18px">Se houver sinal de alerta, o quiz encaminha para avaliação profissional e não oferece compra.</p>
+</section>
 <a class="botao secundario" href="#como-funciona">Ver como funcionam os 21 dias</a>
 
 <h2>Você se reconhece aqui?</h2>
@@ -350,6 +381,150 @@ Contato: <a href="mailto:treinodasaida@gmail.com">treinodasaida@gmail.com</a></p
 <p>Este programa não diagnostica, não trata e não substitui avaliação profissional. A apresentadora dos vídeos, Marina, é virtual e não é profissional de saúde.</p>
 <p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="reembolso.html">Reembolso e garantia</a></p>
 </footer>
+<script>
+"use strict";
+const inicio=Date.now(), respostas={}, historico=[];
+let consentimento=false, indice=-1, enviado=false, email="", aceiteEmail=false;
+const ENDPOINT="https://sozhexskslbihursizaf.supabase.co/functions/v1/pesquisa";
+const ORIGEM=new URLSearchParams(location.search).get("origem")||"home-quiz";
+const tela=document.getElementById("quiz-tela"), progresso=document.getElementById("quiz-progresso");
+const perguntas=[
+{id:"idade",t:"Qual é a sua faixa etária?",o:["18 a 29 anos","30 a 44 anos","45 a 59 anos","60 anos ou mais","Prefiro não responder"]},
+{id:"frequencia",t:"Numa semana típica, quantas vezes você evacua?",o:["Menos de 3 vezes","3 a 5 vezes","6 a 7 vezes","Mais de 7 vezes","Varia muito"]},
+{id:"incomodo",tipo:"multi",max:2,t:"O que mais incomoda na sua rotina hoje?",s:"Escolha até 2.",o:["Esforço para evacuar","Sensação de que não saiu tudo","Fezes duras ou em bolinhas","Barriga estufada","Só consigo evacuar em casa","Vergonha de falar disso"]},
+{id:"esforco",t:"Com que frequência evacuar pede esforço ou força?",o:["Quase sempre","Muitas vezes","Às vezes","Raramente"]},
+{id:"esvaziamento",t:"Com que frequência fica a sensação de que não saiu tudo?",o:["Quase sempre","Muitas vezes","Às vezes","Raramente"]},
+{id:"respiracao",t:"Você percebe que prende a respiração e empurra com força nessa hora?",o:["Sim, quase sempre","Às vezes","Não percebo","Nunca reparei"]},
+{id:"fora_casa",t:"Como é evacuar fora de casa, no trabalho ou em viagem?",o:["Consigo sem problema","Consigo, mas evito","Quase nunca, seguro até chegar em casa","Depende do lugar"]},
+{id:"segurar",tipo:"multi",t:"Quando precisa segurar, o que costuma acontecer depois?",s:"Pode marcar mais de uma.",se:r=>r.fora_casa!=="Consigo sem problema",o:["Fico estufada","Depois fica mais difícil","Sinto desconforto","Fico ansiosa ou com vergonha","Nada de especial"]},
+{id:"horario",t:"Você tem um horário tranquilo para ir ao banheiro pela manhã?",o:["Sim, quase todo dia","Só no fim de semana","Quase nunca, saio correndo","Meu horário muda muito"]},
+{id:"tentativas",tipo:"multi",t:"O que você já tentou mudar na rotina?",s:"Pode marcar mais de uma.",o:["Aumentar fibra","Chá","Probiótico","Beber mais água","Caminhada ou exercício","Receita de rede social","Nada ainda"]},
+{id:"fibra",t:"Alguma vez aumentar muito a fibra de uma vez deixou você mais estufada?",se:r=>Array.isArray(r.tentativas)&&r.tentativas.includes("Aumentar fibra"),o:["Sim, já aconteceu","Não","Não lembro"]},
+{id:"agua",t:"Como é sua água ao longo do dia?",o:["Distribuída ao longo do dia","Concentrada em poucos momentos","Sei que bebo pouco","Varia muito"]},
+{id:"movimento",t:"Você costuma caminhar ou se movimentar depois de comer?",o:["Quase todo dia","Alguns dias","Quase nunca","Não tenho tempo"]},
+{id:"verdade",info:"Nem sempre é falta de fibra",texto:"Aumentar muito a fibra de uma vez pode aumentar o estufamento em algumas pessoas. Horário, postura confortável, respiração e um cenário tranquilo também fazem parte da rotina. Por isso, aqui a fibra dos alimentos entra aos poucos, na medida, e um diário simples mostra como você responde.",t:"Isso faz sentido para a sua rotina?",o:["Faz muito sentido","Faz sentido, nunca tinha pensado assim","Não sei","Soa estranho para mim"]},
+{id:"ritual",t:"Um ritual guiado de 21 dias, de 5 a 12 minutos por dia, caberia na sua rotina?",o:["Cabia","Talvez","Não cabia agora"]},
+{id:"barreira",t:"O que mais poderia atrapalhar você a manter esse ritual?",o:["Falta de tempo","Vergonha do tema","Esquecer nos dias corridos","Já tentei coisas demais","Outro motivo"]},
+{id:"diario",t:"Você anotaria por 30 segundos ao dia esforço, sensação de esvaziamento e estufamento?",o:["Sim","Talvez","Não"]},
+{id:"formato",t:"Para seguir o ritual todo dia, o que você prefere?",o:["Áudio curto","Vídeo curto","Texto com imagem","Tanto faz"]},
+{id:"objetivo",t:"Se a rotina ficasse mais tranquila, o que mudaria primeiro para você?",o:["Menos esforço e menos frustração","Mais confiança fora de casa","Menos estufamento no dia","Uma manhã mais calma"]},
+{id:"alerta",tipo:"multi",t:"Nos últimos meses, você teve algum destes sinais?",s:"Pode marcar mais de um. Esta pergunta serve para orientar você a procurar avaliação profissional, se for o caso.",o:["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora","Mudança súbita do hábito intestinal","Anemia","Vômito ou incapacidade de eliminar gases","Febre junto com distensão importante","Dor pélvica persistente","Nenhum desses","Prefiro não responder"]}
+];
+const sinais=["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora","Mudança súbita do hábito intestinal","Anemia","Vômito ou incapacidade de eliminar gases","Febre junto com distensão importante","Dor pélvica persistente"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const visiveis=()=>perguntas.filter(p=>!p.se||p.se(respostas));
+const temAlerta=()=>Array.isArray(respostas.alerta)&&respostas.alerta.some(v=>sinais.includes(v));
+function progressoAtual(){const total=visiveis().length+2, feito=indice<0?0:Math.min(total,historico.length+1);progresso.style.width=Math.round(feito/total*100)+"%"}
+function ir(n){if(n>indice)historico.push(indice);indice=n;render();document.getElementById("quiz-home").scrollIntoView({behavior:"smooth",block:"start"})}
+function voltar(){if(historico.length){indice=historico.pop();render();document.getElementById("quiz-home").scrollIntoView({behavior:"smooth",block:"start"})}}
+function proxima(){const lista=visiveis(),pos=lista.indexOf(perguntas[indice]);if(pos>=0&&pos<lista.length-1)ir(perguntas.indexOf(lista[pos+1]));else finalizar()}
+function abertura(){
+ const p=perguntas[0];
+ tela.innerHTML=`<h3 class="quiz-pergunta">Comece aqui: conheça seu padrão de rotina</h3>
+ <p>Responda aqui mesmo, em cerca de 3 minutos. É conteúdo de <strong>educação, rotina, hábito e bem-estar geral</strong>, sem diagnóstico e sem substituir avaliação profissional.</p>
+ <p>Para participar, é preciso ter <strong>18 anos ou mais</strong>. Não pedimos nome, CPF, endereço, exame, foto nem nome de medicamento.</p>
+ <label class="quiz-aceite"><input type="checkbox" id="quiz-aceite" ${consentimento?"checked":""}><span>Tenho 18 anos ou mais e autorizo o uso das minhas respostas, sem meu nome, de forma agrupada, para entender padrões de rotina e melhorar este projeto. Entendo que posso parar fechando a página e que, por não haver identificação, não é possível localizar uma resposta individual depois do envio.</span></label>
+ <p class="quiz-suave">Guardamos as respostas e a origem genérica do clique por até 12 meses. Nada é vendido ou compartilhado para publicidade. O e-mail, se você deixar no fim, fica guardado separado das respostas.</p>
+ <h3 class="quiz-pergunta">${esc(p.t)}</h3>
+ <div class="quiz-ops">${p.o.map(o=>`<button class="quiz-op ${respostas[p.id]===o?"on":""}" data-primeira="${esc(o)}" ${consentimento?"":"disabled"}>${esc(o)}</button>`).join("")}</div>
+ <p class="quiz-suave" id="quiz-aviso">${consentimento?"Toque em uma opção para continuar o quiz aqui na página.":"Marque a autorização acima para responder à primeira pergunta."}</p>`;
+ const a=document.getElementById("quiz-aceite");
+ a.onchange=()=>{consentimento=a.checked;
+  tela.querySelectorAll("[data-primeira]").forEach(b=>b.disabled=!a.checked);
+  document.getElementById("quiz-aviso").textContent=a.checked?"Toque em uma opção para continuar o quiz aqui na página.":"Marque a autorização acima para responder à primeira pergunta.";};
+ tela.querySelectorAll("[data-primeira]").forEach(btn=>btn.onclick=()=>{
+  if(!consentimento)return;
+  respostas[p.id]=btn.dataset.primeira; indice=0; historico.push(-1); proxima();
+ });
+}
+function pergunta(p){
+ const sel=Array.isArray(respostas[p.id])?respostas[p.id]:(respostas[p.id]?[respostas[p.id]]:[]);
+ tela.innerHTML=`${historico.length?'<button class="quiz-voltar" id="voltar">‹ Voltar</button>':""}
+ ${p.info?`<div class="quiz-destaque"><h3 class="quiz-pergunta">${esc(p.info)}</h3><p style="margin:0">${esc(p.texto)}</p></div>`:""}
+ <h3 class="quiz-pergunta">${esc(p.t)}</h3>${p.s?`<p class="quiz-suave">${esc(p.s)}</p>`:""}
+ <div class="quiz-ops">${p.o.map(o=>`<button class="quiz-op ${sel.includes(o)?"on":""}" data-op="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+ ${p.tipo==="multi"?`<button class="quiz-cta" id="continuar" ${sel.length?"":"disabled"}>Continuar</button>`:""}`;
+ const v=document.getElementById("voltar");if(v)v.onclick=voltar;
+ tela.querySelectorAll("[data-op]").forEach(btn=>btn.onclick=()=>{
+  const valor=btn.dataset.op;
+  if(p.tipo==="multi"){
+   let atual=Array.isArray(respostas[p.id])?[...respostas[p.id]]:[];
+   if(p.id==="alerta"){
+    if(["Nenhum desses","Prefiro não responder"].includes(valor))atual=[valor];
+    else atual=atual.filter(x=>!["Nenhum desses","Prefiro não responder"].includes(x));
+   }
+   if(atual.includes(valor))atual=atual.filter(x=>x!==valor);
+   else{if(p.max&&atual.length>=p.max)atual.shift();atual.push(valor)}
+   respostas[p.id]=atual;render();
+  }else{respostas[p.id]=valor;btn.classList.add("on");setTimeout(proxima,160)}
+ });
+ const c=document.getElementById("continuar");if(c)c.onclick=proxima;
+}
+function padroes(){
+ const lista=[];
+ if(["Quase sempre","Muitas vezes"].includes(respostas.esforco)||["Quase sempre","Muitas vezes"].includes(respostas.esvaziamento))
+  lista.push("Pelas suas respostas, esforço e sensação de esvaziamento incompleto aparecem com frequência na rotina.");
+ if(respostas.fora_casa&&respostas.fora_casa!=="Consigo sem problema")
+  lista.push("Evacuar fora de casa parece pedir planejamento, espera ou desconforto, e segurar pode fazer parte do padrão.");
+ if(respostas.fibra==="Sim, já aconteceu")
+  lista.push("Você já percebeu mais estufamento ao aumentar muito a fibra de uma vez, então mudanças graduais e observação no diário fazem mais sentido para a sua rotina.");
+ if(["Quase nunca, saio correndo","Meu horário muda muito"].includes(respostas.horario))
+  lista.push("A manhã corrida pode estar roubando o horário tranquilo que a rotina precisa.");
+ if(respostas.respiracao==="Sim, quase sempre")
+  lista.push("Prender a respiração e empurrar com força aparece nas suas respostas; respiração e postura confortável são pontos de atenção do ritual.");
+ if(!lista.length)lista.push("Suas respostas mostram uma rotina que pode se beneficiar de horário mais tranquilo, observação simples e mudanças graduais.");
+ return lista.slice(0,4);
+}
+async function enviar(){
+ if(enviado)return true;
+ try{
+  const r=await fetch(ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"pesquisa",versao_formulario:"quiz-v1",consentimento_pesquisa:consentimento,origem:ORIGEM,duracao_segundos:Math.round((Date.now()-inicio)/1000),sinal_alerta:temAlerta(),respostas})});
+  enviado=r.ok;return r.ok;
+ }catch(e){return false}
+}
+async function finalizar(){
+ progresso.style.width="100%";
+ tela.innerHTML=`<h3 class="quiz-pergunta">Organizando suas respostas…</h3><p class="quiz-suave">Um instante, por favor.</p>`;
+ if(!await enviar()){
+  tela.innerHTML=`<h3 class="quiz-pergunta">Não foi possível enviar agora</h3><p>Sua conexão pode ter falhado. Toque abaixo para tentar de novo, sem responder tudo outra vez.</p><button class="quiz-cta" id="tentar">Tentar enviar de novo</button>`;
+  document.getElementById("tentar").onclick=finalizar;return;
+ }
+ if(temAlerta()){
+  tela.innerHTML=`<div class="quiz-alerta"><h3 class="quiz-pergunta">Um cuidado importante</h3>
+  <p>Você marcou um sinal que merece avaliação profissional presencial, para a sua segurança. Este quiz não consegue opinar sobre o seu caso.</p>
+  <p>Se ainda não procurou um profissional de saúde, vale marcar uma avaliação e contar exatamente o que você percebeu. Em caso de dor intensa, sangramento importante, vômito persistente, febre ou incapacidade de eliminar gases, procure atendimento sem esperar.</p>
+  <p>Obrigado por responder. Nenhuma oferta será mostrada nesta sessão.</p></div>`;
+  return;
+ }
+ tela.innerHTML=`<h3 class="quiz-pergunta">Seu padrão de rotina</h3>
+ <ul class="quiz-lista">${padroes().map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ <div class="quiz-destaque"><h3 class="quiz-pergunta">Um ritual de 21 dias pode organizar isso</h3>
+ <p style="margin:0">O Treino da Saída é um ritual guiado de 21 dias, de 5 a 12 minutos por dia, para organizar horário, postura confortável, respiração, relaxamento geral, fibra dos alimentos na medida, água distribuída e movimento curto, com diário simples para acompanhar esforço, sensação de esvaziamento e estufamento.</p></div>
+ <p>Sem chá, sem encher o prato de fibra e sem promessa de resultado. É educação, rotina e bem-estar geral, e não substitui avaliação profissional.</p>
+ <p>Agora você pode conhecer os planos Essencial R$ 29,90 e Completo R$ 49,90, com garantia de 7 dias e sinais de alerta antes da compra. Se preferir, deixe seu e-mail para receber o aviso. Ele fica guardado <strong>separado</strong> das suas respostas.</p>
+ <input type="email" id="email" placeholder="Seu e-mail (opcional)" autocomplete="email">
+ <label class="quiz-aceite"><input type="checkbox" id="aceite-email"><span>Autorizo receber o aviso de abertura do Treino da Saída. Posso cancelar quando quiser.</span></label>
+ <a class="quiz-cta" href="#planos" style="display:block;text-align:center;text-decoration:none">Ver os planos e a garantia de 7 dias</a><button class="quiz-cta" id="com-email" disabled>Quero receber o aviso</button>
+ <button class="quiz-secundario" id="sem-email">Concluir sem deixar e-mail</button><div id="fim"></div>`;
+ const campo=document.getElementById("email"),aceite=document.getElementById("aceite-email"),botao=document.getElementById("com-email");
+ const validar=()=>{email=campo.value.trim();aceiteEmail=aceite.checked;botao.disabled=!(aceiteEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))};
+ campo.oninput=validar;aceite.onchange=validar;
+ botao.onclick=()=>concluir(true);document.getElementById("sem-email").onclick=()=>concluir(false);
+}
+async function concluir(comEmail){
+ const fim=document.getElementById("fim");
+ if(comEmail){
+  fim.innerHTML=`<p style="margin-top:20px">Enviando seu e-mail…</p>`;
+  try{
+   const r=await fetch(ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"lista_espera",email,consentimento:true,origem:ORIGEM})});
+   if(!r.ok)throw new Error("falha");
+  }catch(e){fim.innerHTML=`<p style="margin-top:20px"><strong>Suas respostas foram registradas.</strong> O e-mail não foi enviado agora; você pode concluir sem ele.</p>`;return}
+ }
+ fim.innerHTML=`<p style="margin-top:20px"><strong>Concluído, obrigado.</strong> ${comEmail?"Seu e-mail foi guardado separado das respostas.":"Nenhum e-mail foi registrado."}</p>`;
+}
+function render(){progressoAtual();if(indice<0)abertura();else pergunta(perguntas[indice])}
+render();
+</script>
 <script>
 (function(){
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
