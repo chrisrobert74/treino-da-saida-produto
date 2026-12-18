@@ -142,7 +142,7 @@ function padroes(){
 async function enviar(){
  if(enviado)return true;
  try{
-  const r=await fetch(ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"pesquisa",versao_formulario:"quiz-v1",consentimento_pesquisa:consentimento,origem:ORIGEM,duracao_segundos:Math.round((Date.now()-inicio)/1000),sinal_alerta:temAlerta(),respostas})});
+  const r=await fetch(ENDPOINT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tipo:"pesquisa",versao_formulario:"pesquisa-online-v1",consentimento_pesquisa:consentimento,origem:ORIGEM,duracao_segundos:Math.round((Date.now()-inicio)/1000),sinal_alerta:temAlerta(),respostas:{...respostas,_formulario:"quiz-v1",_origem:ORIGEM}})});
   enviado=r.ok;return r.ok;
  }catch(e){return false}
 }
