@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino da Saída — ritual guiado de 21 dias</title>
+<meta name="description" content="Ritual guiado de 21 dias, de 5 a 12 minutos por dia, para organizar horário, postura confortável, respiração, relaxamento geral, fibra na medida, água e movimento curto. Educação de rotina e hábito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FAF6EF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233E5C4B'/%3E%3Cpath d='M18 50V32a14 14 0 0 1 28 0v18z' fill='%23FAF6EF'/%3E%3Ccircle cx='32' cy='38' r='6' fill='%23C97B5A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --creme:#FAF6EF; --salvia:#3E5C4B; --terracota:#C97B5A;
+  --salvia-escura:#2E4638; --salvia-clara:#E7EEE7; --salvia-media:#5B7A67;
+  --terracota-escura:#A85A3C; --terracota-clara:#F7E6DA;
+  --texto:#33302B; --suave:#6F655A; --cartao:#FFFDF8; --linha:#E3D6C2;
+  --sombra:0 18px 40px -18px rgba(62,92,75,.28);
+  --sombra-suave:0 10px 30px -14px rgba(90,70,50,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--creme);color:var(--texto);
+  font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.72;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(560px 380px at 88% -60px,rgba(201,123,90,.16),transparent 65%),
+    radial-gradient(640px 460px at -120px 120px,rgba(62,92,75,.13),transparent 65%);
+  background-repeat:no-repeat}
+::selection{background:var(--terracota-clara);color:var(--salvia-escura)}
+a{color:var(--salvia);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--terracota-escura)}
+:focus-visible{outline:3px solid var(--terracota);outline-offset:3px;border-radius:6px}
+main{width:min(760px,100% - 40px);margin:0 auto;padding:34px 0 10px}
+body.oferta main{width:min(880px,100% - 40px)}
+body.oferta main>h1,body.oferta main>p,body.oferta main>ul,body.oferta main>h2,body.oferta .bloco,body.oferta details{
+  max-width:680px;margin-left:auto;margin-right:auto}
+
+/* marca com filetes */
+.marca{display:flex;align-items:center;gap:16px;text-align:center;
+  letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:700;
+  color:var(--terracota-escura);margin:6px auto 34px;max-width:680px}
+.marca::before,.marca::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--linha))}
+.marca::after{background:linear-gradient(90deg,var(--linha),transparent)}
+
+h1,h2,h3{font-family:Fraunces,Georgia,serif;color:var(--salvia-escura);
+  font-weight:560;line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(2.15rem,7.4vw,3.45rem);margin:0 0 .45em}
+h1 em{font-style:italic;color:var(--terracota-escura)}
+body.legal h1{font-size:clamp(2rem,6.4vw,2.85rem)}
+h2{font-size:clamp(1.45rem,4.6vw,1.85rem);margin:2.4em 0 .55em;scroll-margin-top:24px}
+h2::before{content:"";display:block;width:30px;height:3px;border-radius:3px;
+  background:var(--terracota);margin-bottom:14px}
+h3{font-size:1.22rem;margin:0 0 .3em}
+p{margin:.75em 0}
+strong{color:var(--salvia-escura)}
+.sub{font-size:1.13rem;line-height:1.65;color:var(--suave)}
+.negacoes{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:1.18rem;
+  color:var(--salvia);border-left:3px solid var(--terracota);padding:2px 0 2px 18px;margin:1.4em auto}
+
+/* listas */
+ul{list-style:none;padding:0;margin:1em auto}
+ul li{position:relative;padding-left:30px;margin:.62em 0}
+ul li::before{content:"";position:absolute;left:4px;top:.52em;width:9px;height:9px;
+  border-radius:50%;background:var(--terracota-clara);box-shadow:inset 0 0 0 2.5px var(--terracota)}
+h2.sim + ul li::before{content:"\2713";left:0;top:.12em;width:20px;height:20px;
+  background:var(--salvia);box-shadow:none;color:var(--creme);font-size:.72rem;
+  font-weight:700;display:grid;place-items:center}
+h2.nao + ul li{color:var(--suave)}
+h2.nao + ul li::before{content:"\00D7";left:0;top:.12em;width:20px;height:20px;
+  background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota);color:var(--terracota-escura);
+  font-size:.85rem;font-weight:700;display:grid;place-items:center}
+ol{list-style:none;counter-reset:passo;padding:0;margin:1em 0}
+ol li{counter-increment:passo;position:relative;padding-left:48px;margin:.85em 0}
+ol li::before{content:counter(passo);position:absolute;left:0;top:.05em;width:32px;height:32px;
+  border-radius:50%;background:var(--salvia-clara);color:var(--salvia-escura);
+  font-family:Fraunces,Georgia,serif;font-weight:600;font-size:.95rem;display:grid;place-items:center;
+  transition:background .25s ease,color .25s ease}
+ol li:hover::before{background:var(--salvia);color:var(--creme)}
+
+/* video em arco (motivo da manha) */
+.moldura-video{width:min(404px,100%);margin:40px auto 14px;padding:46px 20px 20px;
+  background:linear-gradient(180deg,var(--salvia-clara),rgba(231,238,231,0) 72%);
+  border-radius:210px 210px 32px 32px}
+video{display:block;width:100%;margin:0;aspect-ratio:9/16;object-fit:cover;
+  background:var(--salvia-escura);border:6px solid var(--cartao);
+  border-radius:24px;box-shadow:var(--sombra),0 0 0 1px var(--linha)}
+.placeholder{text-align:center;font-size:.83rem;color:var(--suave);margin:8px auto 18px;max-width:520px}
+
+/* botoes */
+.botao{display:block;text-align:center;background:var(--terracota-escura);color:#FFF8F1;
+  text-decoration:none;font-weight:650;font-size:1.02rem;letter-spacing:.01em;
+  padding:17px 28px;border-radius:999px;margin:22px auto 8px;max-width:520px;
+  box-shadow:0 14px 28px -12px rgba(168,90,60,.65);
+  transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.botao::after{content:" \2192";display:inline-block;transition:transform .22s ease}
+.botao:hover{background:#97502F;color:#FFF8F1;transform:translateY(-2px);
+  box-shadow:0 20px 34px -14px rgba(168,90,60,.7)}
+.botao:hover::after{transform:translateX(4px)}
+.botao:active{transform:translateY(0)}
+.botao.secundario{background:transparent;color:var(--salvia-escura);
+  box-shadow:inset 0 0 0 1.5px var(--salvia-media)}
+.botao.secundario:hover{background:var(--salvia-clara);color:var(--salvia-escura)}
+
+/* cartoes */
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:24px;
+  padding:clamp(22px,4.5vw,32px);margin:22px 0;box-shadow:var(--sombra-suave)}
+.cartao h2{margin-top:0}
+.cartao h2::before{display:none}
+
+/* blocos: linha do tempo */
+.bloco{position:relative;margin:0 auto;padding:6px 0 26px 38px;
+  border-left:2px dashed var(--linha);margin-left:max(12px,calc(50% - 328px))}
+.bloco::before{content:"";position:absolute;left:-9px;top:12px;width:16px;height:16px;border-radius:50%;
+  background:var(--creme);box-shadow:inset 0 0 0 3px var(--salvia);transition:background .25s ease,box-shadow .25s ease}
+.bloco:hover::before{background:var(--terracota);box-shadow:inset 0 0 0 3px var(--terracota-escura)}
+.bloco h3{font-size:1.28rem}
+.bloco p{color:var(--suave);margin:.25em 0}
+
+/* alerta */
+.alerta{position:relative;background:linear-gradient(180deg,#FDF1E7,#FAE9DB);
+  border:1.5px solid var(--terracota);border-radius:24px;
+  padding:clamp(26px,4.5vw,34px);margin:44px auto 8px;max-width:760px}
+.alerta::before{content:"!";position:absolute;top:-17px;left:26px;width:34px;height:34px;border-radius:50%;
+  background:var(--terracota-escura);color:#FFF8F1;font-family:Fraunces,Georgia,serif;
+  font-weight:700;font-size:1.15rem;display:grid;place-items:center;
+  box-shadow:0 8px 18px -8px rgba(168,90,60,.8)}
+.alerta h2{color:#8A4526;margin-top:0}
+.alerta h2::before{display:none}
+
+/* planos */
+.planos{display:grid;gap:20px;margin:26px 0 6px}
+.plano{position:relative;overflow:hidden;display:flex;flex-direction:column;
+  background:var(--cartao);border:1px solid var(--linha);border-radius:26px;
+  padding:clamp(24px,4.5vw,34px);box-shadow:var(--sombra-suave);
+  transition:transform .25s ease,box-shadow .25s ease}
+.plano:hover{transform:translateY(-4px);box-shadow:var(--sombra)}
+.plano.destaque{border:2px solid var(--salvia)}
+.plano.destaque::before{content:"";position:absolute;top:0;left:30px;right:30px;height:6px;border-radius:0 0 6px 6px;
+  background:linear-gradient(90deg,var(--salvia),var(--terracota))}
+.plano h3{font-family:Inter,sans-serif;font-size:.8rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--terracota-escura)}
+.preco{font-family:Fraunces,Georgia,serif;font-size:2.65rem;font-weight:600;
+  color:var(--salvia-escura);line-height:1.1;margin:.18em 0 .1em}
+.preco small{display:block;margin-top:6px;font-family:Inter,sans-serif;font-size:.85rem;font-weight:500;color:var(--suave)}
+.plano ul{margin:.6em 0 1em}
+.plano ul li::before{content:"\2713";left:0;top:.12em;width:20px;height:20px;background:var(--salvia-clara);
+  box-shadow:none;color:var(--salvia-escura);font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.plano .botao{margin-top:auto;width:100%}
+@media(min-width:760px){
+  .planos{grid-template-columns:1fr 1fr;align-items:stretch}
+  .plano.destaque{transform:translateY(-10px)}
+  .plano.destaque:hover{transform:translateY(-14px)}
+}
+
+/* garantia em salvia */
+.garantia,.garantia-cartao{position:relative;overflow:hidden;background:var(--salvia);
+  color:#F3EFE3;border:none;border-radius:26px;padding:clamp(26px,5vw,38px);
+  margin:38px auto;max-width:760px;box-shadow:var(--sombra)}
+.garantia::after,.garantia-cartao::after{content:"7";position:absolute;right:30px;bottom:-34px;
+  font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:9.5rem;
+  line-height:1;color:rgba(250,246,239,.13);pointer-events:none}
+.garantia h2,.garantia-cartao h2{color:var(--creme);margin-top:0}
+.garantia h2::before,.garantia-cartao h2::before{background:var(--terracota)}
+.garantia a,.garantia-cartao a{color:#F5CDB4}
+.garantia p,.garantia-cartao p{position:relative;z-index:1;max-width:56ch}
+
+/* faq */
+details{background:var(--cartao);border:1px solid var(--linha);border-radius:18px;
+  padding:6px 22px;margin:12px auto;transition:border-color .25s ease,background .25s ease}
+details[open]{border-color:var(--salvia-media);background:#FEFBF4}
+summary{cursor:pointer;list-style:none;position:relative;font-weight:650;
+  color:var(--salvia-escura);padding:14px 40px 14px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--linha);
+  color:var(--terracota-escura);font-weight:600;display:grid;place-items:center;
+  transition:transform .28s ease,background .28s ease,color .28s ease}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg);
+  background:var(--salvia);color:var(--creme);box-shadow:none}
+details p{color:var(--suave);margin:0 0 16px;max-width:62ch}
+
+/* selo de confirmacao (obrigado) */
+.selo{width:66px;height:66px;margin:4px 0 26px;border-radius:50%;
+  background:var(--salvia);color:var(--creme);font-size:1.7rem;font-weight:600;
+  display:grid;place-items:center;box-shadow:0 0 0 9px var(--salvia-clara),var(--sombra-suave)}
+
+/* lacunas juridicas: visiveis de proposito */
+.pendencia{background:var(--terracota-clara);border:1.5px dashed var(--terracota-escura);
+  border-radius:9px;padding:2px 9px;font-size:.93em;font-weight:550;color:#7A3E24;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* paginas legais: leitura calma */
+body.legal main{padding-bottom:26px}
+body.legal h2{font-size:clamp(1.28rem,4vw,1.55rem);margin-top:2.1em;
+  padding-bottom:.45em;border-bottom:1px solid var(--linha)}
+body.legal h2::before{display:none}
+body.legal p,body.legal li{max-width:68ch}
+
+/* rodape */
+footer{margin-top:76px;background:var(--salvia-escura);color:#E9E2D2;
+  border-top:4px solid var(--terracota);padding:48px 20px 54px;
+  font-size:.92rem;line-height:1.7;text-align:center}
+footer p{max-width:620px;margin:.8em auto}
+footer strong{font-family:Fraunces,Georgia,serif;font-size:1.12rem;color:var(--creme);letter-spacing:.01em}
+footer a{color:#F5CDB4}
+footer a:hover{color:var(--creme)}
+
+/* entrada suave (so abaixo da dobra, via JS) */
+.reveal{opacity:0;transform:translateY(16px)}
+.reveal.visivel{opacity:1;transform:none;
+  transition:opacity .65s ease,transform .65s cubic-bezier(.22,.8,.32,1)}
+
+@media(min-width:640px){body{font-size:18px}main{padding-top:52px}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  footer{background:#fff;color:#333;border-top:1px solid #999}
+  footer strong,footer a{color:#333}
+  .botao,.selo{box-shadow:none}
+}
+</style>
+</head>
+<body class="oferta">
+<main>
+<p class="marca">Treino da Saída · 21 dias</p>
+<h1>Nem sempre é o que entra. Às vezes, é a <em>saída</em> que aprendeu a travar.</h1>
+<p class="sub">Um ritual guiado de 21 dias, de 5 a 12 minutos por dia, para organizar horário, postura confortável, respiração, relaxamento geral, fibra dos alimentos na medida, água ao longo do dia e movimento curto — com um diário simples para enxergar o seu padrão.</p>
+<p class="negacoes">Sem chá milagroso. Sem detox. Sem encher o prato de fibra de uma vez.</p>
+
+<div class="moldura-video">
+<video controls playsinline preload="metadata" src="vsl-treino-da-saida.mp4" aria-label="Vídeo de apresentação do Treino da Saída"></video>
+</div>
+<p class="placeholder">A apresentadora dos vídeos, Marina, é virtual. Ela não é cliente nem profissional de saúde.</p>
+
+<a class="botao secundario" href="#como-funciona">Ver como funcionam os 21 dias</a>
+
+<h2>Você se reconhece aqui?</h2>
+<ul>
+<li>Faz força e, mesmo assim, fica a sensação de não esvaziar.</li>
+<li>Segura a vontade no trabalho, na viagem ou na casa dos outros, e só relaxa em casa.</li>
+<li>Já tentou aumentar a fibra de uma vez e ficou mais estufada.</li>
+<li>A manhã é corrida, o horário muda todo dia e a rotina nunca se firma.</li>
+<li>Prende a respiração e força, sem perceber.</li>
+</ul>
+<p>Se isso faz parte da sua rotina, o problema pode não ser falta de esforço. Pode ser falta de um ritual que caiba no seu dia real.</p>
+
+<h2>A verdade que quase ninguém conta</h2>
+<p>Nem todo intestino preso se resolve com mais fibra. Para algumas pessoas, aumentar muito a fibra de uma vez aumenta o estufamento e a sensação de bloqueio. Por isso, aqui a fibra entra aos poucos, na medida, com observação no diário — e o foco principal é outro: horário, postura, respiração e relaxamento, para a saída parar de travar.</p>
+<p>Isso é educação de rotina, não avaliação individual. Nenhum programa substitui a avaliação de um profissional de saúde.</p>
+
+<h2 id="como-funciona">Como são os 21 dias</h2>
+<div class="bloco"><h3>Bloco 1 — Enxergar o padrão (dias 1 a 3)</h3><p>Mapa do seu padrão, o horário que você perde, postura e respiração.</p></div>
+<div class="bloco"><h3>Bloco 2 — Soltar a saída (dias 4 a 7)</h3><p>Apertar não é o mesmo que soltar, água ao longo do dia sem exagero, o ritual completo da manhã e a primeira revisão do diário.</p></div>
+<div class="bloco"><h3>Bloco 3 — Fibra na medida e movimento (dias 8 a 14)</h3><p>Fibra sem exagero, a primeira troca em prática, caminhada depois de comer, ajuste quando estufa, comer devagar, fim de semana sem desmontar e revisão de meio de caminho.</p></div>
+<div class="bloco"><h3>Bloco 4 — Fora de casa (dias 15 a 18)</h3><p>Por que segurar treina a trava, ritual curto fora de casa, kit discreto para o dia de trabalho, viagem e casa dos outros.</p></div>
+<div class="bloco"><h3>Bloco 5 — Manter sem depender (dias 19 a 21)</h3><p>Seu ritual de manutenção, protocolo de semana difícil e revisão final com próximos passos.</p></div>
+<p>Cada dia: prática curta guiada, um ajuste pequeno e registro no diário de esforço, sensação de esvaziamento e estufamento.</p>
+
+<h2 class="sim">Para quem é</h2>
+<ul>
+<li>Para quem convive com esforço e sensação de não esvaziar e quer organizar a rotina com calma.</li>
+<li>Para quem só relaxa em casa e quer um ritual curto que funcione também fora dela.</li>
+<li>Para quem já tentou chá, detox ou fibra no exagero e quer um caminho de hábito, sem promessa milagrosa.</li>
+</ul>
+
+<h2 class="nao">Para quem não é</h2>
+<ul>
+<li>Para quem procura diagnóstico, tratamento ou promessa de resultado. Este programa não faz nenhuma dessas coisas.</li>
+<li>Para quem tem sinal de alerta (lista abaixo). Nesse caso, o caminho é avaliação profissional, não um programa de rotina.</li>
+<li>Para quem quer orientação sobre laxante ou medicamento. Aqui ninguém orienta suspender, manter ou trocar medicamento.</li>
+</ul>
+
+<section class="alerta" aria-label="Sinais de alerta">
+<h2>Sinais de alerta — leia antes de comprar</h2>
+<p>Procure avaliação profissional presencial, sem esperar, se você tiver: sangue nas fezes, perda de peso sem explicação, dor intensa ou que piora, mudança súbita do hábito intestinal, anemia, vômito ou incapacidade de eliminar gases, febre junto com distensão importante ou dor pélvica persistente.</p>
+<p><strong>Dor intensa, sangramento importante, vômito persistente, febre ou incapacidade de eliminar gases pedem atendimento sem esperar.</strong></p>
+</section>
+
+<h2>Planos</h2>
+
+<div class="planos">
+<div class="plano">
+<h3>Essencial</h3>
+<p class="preco">R$ 29,90 <small>pagamento único</small></p>
+<ul>
+<li>Ritual guiado completo de 21 dias</li>
+<li>Diário de esforço, esvaziamento e estufamento</li>
+<li>Cartão do ritual da manhã</li>
+</ul>
+<!-- PLACEHOLDER: substituir #CHECKOUT_GREENN_ESSENCIAL pelo link real do checkout Greenn do plano Essencial antes de publicar -->
+<a class="botao" href="#CHECKOUT_GREENN_ESSENCIAL" data-placeholder="checkout-greenn-essencial">Começar pelo Essencial</a>
+<p class="placeholder">Placeholder: link de checkout a inserir após aprovação.</p>
+</div>
+
+<div class="plano destaque">
+<h3>Completo</h3>
+<p class="preco">R$ 49,90 <small>pagamento único</small></p>
+<ul>
+<li>Tudo do Essencial</li>
+<li>Áudios guiados dos 21 dias</li>
+<li>Lista prática de fibra na medida</li>
+<li>Roteiro de viagem e casa dos outros</li>
+<li>Protocolo de semana difícil</li>
+</ul>
+<!-- PLACEHOLDER: substituir #CHECKOUT_GREENN_COMPLETO pelo link real do checkout Greenn do plano Completo antes de publicar -->
+<a class="botao" href="#CHECKOUT_GREENN_COMPLETO" data-placeholder="checkout-greenn-completo">Começar pelo Completo</a>
+<p class="placeholder">Placeholder: link de checkout a inserir após aprovação.</p>
+</div>
+
+</div>
+
+<div class="garantia">
+<h2 style="margin-top:0">Garantia de 7 dias</h2>
+<p>7 dias para conhecer o ritual. Se não fizer sentido para a sua rotina, peça o reembolso dentro do prazo, pelos canais da <a href="reembolso.html">página de reembolso</a>. Sem letra miúda escondida: as condições completas ficam nos <a href="termos.html">termos</a>, publicados antes de qualquer venda.</p>
+</div>
+
+<h2>Perguntas frequentes</h2>
+<details><summary>Isso é tratamento?</summary><p>Não. É um programa de rotina e hábito: horário, postura confortável, respiração, relaxamento geral, fibra na medida, água e movimento curto, com diário de observação. Não diagnostica, não trata e não substitui avaliação profissional.</p></details>
+<details><summary>Preciso parar de usar o que já uso?</summary><p>Este programa não orienta suspender, manter ou trocar laxante ou medicamento. Essa conversa é com o profissional que acompanha você.</p></details>
+<details><summary>Quanto tempo por dia?</summary><p>De 5 a 12 minutos, mais o registro rápido no diário.</p></details>
+<details><summary>E se eu tiver um sinal de alerta?</summary><p>Não compre agora. Procure avaliação profissional presencial. A lista de sinais está nesta página, antes dos planos, de propósito.</p></details>
+<details><summary>Como recebo o acesso?</summary><p>Pelo e-mail informado no checkout, após a confirmação do pagamento.</p></details>
+<details><summary>Posso pedir reembolso?</summary><p>Sim, em até 7 dias, pelas condições da <a href="reembolso.html">página de reembolso</a>.</p></details>
+</main>
+
+<footer>
+<p><strong>Treino da Saída</strong> · programa digital educacional de rotina, hábito e bem-estar geral.<br>
+Contato: <a href="mailto:treinodasaida@gmail.com">treinodasaida@gmail.com</a></p>
+<p>Este programa não diagnostica, não trata e não substitui avaliação profissional. A apresentadora dos vídeos, Marina, é virtual e não é profissional de saúde.</p>
+<p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="reembolso.html">Reembolso e garantia</a></p>
+</footer>
+<script>
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  var alvos = document.querySelectorAll('.cartao,.plano,.bloco,.alerta,.garantia,details,main > h2');
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(e){
+      if (e.isIntersecting){ e.target.classList.add('visivel'); obs.unobserve(e.target); }
+    });
+  }, {threshold:.12, rootMargin:'0px 0px -6% 0px'});
+  alvos.forEach(function(el){
+    if (el.getBoundingClientRect().top > window.innerHeight * .92){
+      el.classList.add('reveal'); obs.observe(el);
+    }
+  });
+})();
+</script>
+</body>
+</html>

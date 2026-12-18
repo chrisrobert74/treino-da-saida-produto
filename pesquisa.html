@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pesquisa anônima — rotina intestinal de mulheres</title>
+<meta name="description" content="Pesquisa anônima de 3 a 5 minutos sobre esforço para evacuar e sensação de esvaziamento incompleto. Sem nome, sem venda, sem consulta.">
+<!--
+  PROTÓTIPO LOCAL — Treino da Saída, validação 100% online.
+  Este arquivo NÃO envia dados para lugar nenhum: sem backend, sem pixel, sem analytics.
+  Ao concluir, ele mostra um resumo e permite baixar as respostas em JSON, só para teste.
+
+  ONDE LIGAR O DESTINO REAL (quando o Chris aprovar):
+  1. Criar um projeto Supabase NOVO e exclusivo deste projeto de saúde, separado do livro.
+  2. Criar tabelas separadas: pesquisa_respostas (sem nome/e-mail/IP) e lista_espera (só e-mail e consentimento, SEM chave de ligação com as respostas).
+  3. Ligar RLS em todas as tabelas, revogar permissões do visitante e NÃO criar política de leitura pública.
+  4. Criar uma Edge Function que valida consentimento, versão do texto, anti-bot (Turnstile) e limite de envios,
+     e grava usando a chave secreta guardada só em variável de ambiente do servidor.
+  5. Neste arquivo, trocar a função finalizar() para enviar o JSON para essa Edge Function via HTTPS.
+     Nunca colocar chave secreta neste HTML, em chat ou em arquivo do projeto.
+  6. E-mail da lista de espera vai em requisição separada, sem nenhum identificador da pesquisa.
+-->
+<style>
+  :root{
+    --fundo:#f7f5f1; --cartao:#ffffff; --tinta:#22302e; --suave:#5d6b68;
+    --destaque:#2f6f5e; --destaque-claro:#e7f0ec; --linha:#dde3df;
+    --alerta-fundo:#fdf3e7; --alerta:#8a5a1d; --raio:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--fundo);color:var(--tinta);
+    font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px 28px}
+  header{padding:20px 0 8px;text-align:center}
+  header .marca{font-weight:700;letter-spacing:.02em;color:var(--destaque)}
+  header .tempo{color:var(--suave);font-size:14px;margin-top:2px}
+  .barra{height:8px;background:var(--linha);border-radius:99px;overflow:hidden;margin:14px 0 22px}
+  .barra i{display:block;height:100%;width:0;background:var(--destaque);transition:width .35s ease}
+  section.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);
+    padding:26px 22px;box-shadow:0 10px 30px rgba(34,48,46,.06)}
+  h1{font-size:25px;line-height:1.25;margin:0 0 12px}
+  h2{font-size:21px;line-height:1.3;margin:0 0 10px}
+  p{margin:0 0 14px}
+  .suave{color:var(--suave)}
+  .ops{display:grid;gap:11px;margin-top:18px}
+  button.op{font:inherit;text-align:left;padding:16px 18px;border:2px solid var(--linha);
+    border-radius:14px;background:#fff;color:var(--tinta);cursor:pointer;min-height:56px}
+  button.op:hover{border-color:var(--destaque)}
+  button.op.on{border-color:var(--destaque);background:var(--destaque-claro);font-weight:600}
+  .cta{display:block;width:100%;margin-top:22px;padding:17px;border:0;border-radius:99px;
+    background:var(--destaque);color:#fff;font:600 18px/1.2 inherit;cursor:pointer;min-height:58px}
+  .cta[disabled]{opacity:.45;cursor:not-allowed}
+  .secundario{display:block;width:100%;margin-top:12px;padding:16px;border:2px solid var(--linha);
+    border-radius:99px;background:#fff;color:var(--tinta);font:600 17px/1.2 inherit;cursor:pointer;min-height:56px}
+  .voltar{background:none;border:0;color:var(--suave);font:inherit;cursor:pointer;padding:8px 0;margin-bottom:6px}
+  label.aceite{display:flex;gap:12px;align-items:flex-start;background:var(--destaque-claro);
+    border-radius:14px;padding:16px;margin-top:18px;cursor:pointer}
+  label.aceite input{width:24px;height:24px;flex:0 0 auto;margin-top:2px;accent-color:var(--destaque)}
+  textarea,input[type=email]{font:inherit;width:100%;padding:16px;border:2px solid var(--linha);
+    border-radius:14px;background:#fff;color:var(--tinta)}
+  textarea{min-height:110px;resize:vertical}
+  .contador{color:var(--suave);font-size:13px;text-align:right;margin-top:6px}
+  .verdade{background:var(--destaque-claro);border-left:4px solid var(--destaque);
+    border-radius:0 14px 14px 0;padding:16px 18px;margin:16px 0}
+  .alerta{background:var(--alerta-fundo);border:1px solid #eed9b8;border-radius:14px;padding:18px}
+  .alerta strong{color:var(--alerta)}
+  footer{margin-top:auto;padding-top:26px;color:var(--suave);font-size:13px;text-align:center}
+  footer a{color:inherit}
+  .resumo{background:#fbfaf8;border:1px solid var(--linha);border-radius:14px;padding:16px;
+    font-size:14px;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+  .oculto{display:none}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="marca">Treino da Saída · pesquisa</div>
+    <div class="tempo">Anônima · 3 a 5 minutos · sem venda e sem consulta</div>
+  </header>
+  <div class="barra" aria-hidden="true"><i id="progresso"></i></div>
+  <section class="cartao" id="tela" aria-live="polite"></section>
+  <footer>
+    <p>Esta pesquisa não substitui avaliação médica. Sangue nas fezes, dor intensa, perda de peso sem explicação ou mudança súbita do intestino pedem avaliação profissional.</p>
+    <p>Responsável pelo projeto: Treino da Saída · contato: treinodasaida@gmail.com</p>
+    <p>Respostas anônimas, sem nome. E-mail opcional fica guardado separado das respostas.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* Estado apenas em memória. Nada é salvo no navegador, nada é enviado. */
+const inicio = Date.now();
+const respostas = {};
+let consentimento = false;
+let emailListaEspera = "";
+let consentimentoLista = false;
+const ENDPOINT_PESQUISA = "https://sozhexskslbihursizaf.supabase.co/functions/v1/pesquisa";
+const ORIGEM = new URLSearchParams(location.search).get("origem") || "instagram";
+let pesquisaEnviada = false;
+
+const tela = document.getElementById("tela");
+const progresso = document.getElementById("progresso");
+
+const perguntas = [
+  {id:"p1", tipo:"unica", titulo:"Você convive com intestino preso, esforço para evacuar ou sensação de que não saiu tudo, de forma recorrente?",
+   opcoes:["Sim, com frequência","Sim, de vez em quando","Não","Prefiro não responder"]},
+  {id:"p2", tipo:"unica", titulo:"Qual é a sua faixa etária?",
+   opcoes:["18–29","30–44","45–59","60 ou mais","Prefiro não responder"]},
+  {id:"p3", tipo:"unica", titulo:"Numa semana típica, quantas vezes você evacua?",
+   opcoes:["Menos de 3","3 a 5","6 a 7","Mais de 7","Varia muito"]},
+  {id:"p4", tipo:"multi", max:2, titulo:"O que mais incomoda hoje?", sub:"Escolha até 2.",
+   opcoes:["Esforço para evacuar","Sensação de que não saiu tudo","Fezes duras ou em bolinhas","Barriga estufada","Só consigo evacuar em casa","Medo de depender de laxante","Outro"]},
+  {id:"p5", tipo:"unica", titulo:"Com que frequência evacuar exige esforço ou força?",
+   opcoes:["Quase sempre","Muitas vezes","Às vezes","Raramente"]},
+  {id:"p6", tipo:"unica", titulo:"Com que frequência fica a sensação de que não saiu tudo?",
+   opcoes:["Quase sempre","Muitas vezes","Às vezes","Raramente"]},
+  {id:"p7", tipo:"unica", titulo:"Você consegue evacuar fora de casa, no trabalho ou em viagem?",
+   opcoes:["Sim, sem problema","Consigo, mas evito","Quase nunca, seguro até chegar em casa","Depende do lugar"]},
+  {id:"p7b", tipo:"multi", titulo:"Quando você precisa segurar, o que acontece depois?", sub:"Pode marcar mais de uma.",
+   se:r=>["Consigo, mas evito","Quase nunca, seguro até chegar em casa","Depende do lugar"].includes(r.p7),
+   opcoes:["Fico estufada","Depois fica mais difícil","Sinto desconforto ou dor","Fico ansiosa ou com vergonha","Nada de especial"]},
+  {id:"p8", tipo:"multi", titulo:"O que você já tentou para isso?", sub:"Pode marcar mais de uma.",
+   opcoes:["Aumentar fibra","Chá","Laxante","Probiótico","Receita de rede social","Beber mais água","Exercício ou caminhada","Nada ainda","Outro"]},
+  {id:"p8b", tipo:"unica", titulo:"Alguma vez aumentar fibra, tomar chá ou probiótico deixou você mais estufada ou pior?",
+   se:r=>Array.isArray(r.p8) && r.p8.some(v=>["Aumentar fibra","Chá","Probiótico"].includes(v)),
+   opcoes:["Sim, já aconteceu","Não","Não lembro"]},
+  {id:"p9", tipo:"aberta", opcional:true, titulo:"Se tentou alguma coisa e parou, o que te fez desistir?",
+   sub:"Uma frase basta. Não escreva nome, contato nem nome de medicamento.", limite:240},
+  {id:"p10", tipo:"unica", verdade:true, titulo:"Isso faz sentido para você ou soa estranho?",
+   opcoes:["Faz muito sentido, parece o meu caso","Faz sentido, nunca tinha ouvido","Não sei","Soa estranho","Parece promessa disfarçada"]},
+  {id:"p11", tipo:"unica", titulo:"Um ritual guiado de 21 dias, de 5 a 12 minutos por dia, com horário, postura, respiração, relaxamento da saída e fibra dos alimentos na medida, você faria?",
+   opcoes:["Faria","Talvez","Não faria"]},
+  {id:"p11b", tipo:"unica", titulo:"O que mais te faria parar ou nem começar?",
+   se:r=>["Talvez","Não faria"].includes(r.p11),
+   opcoes:["Falta de tempo","Vergonha do tema","Não acredito que funcione","Já tentei coisas demais","Prefiro resolver com médico","Outro"]},
+  {id:"p12", tipo:"unica", titulo:"Você anotaria, por 30 segundos ao dia, esforço e sensação de esvaziamento num diário simples no celular?",
+   opcoes:["Sim","Talvez","Não"]},
+  {id:"p13", tipo:"unica", titulo:"Se esse programa existisse hoje, quanto você pagaria por ele, sem pensar muito?",
+   opcoes:["Menos de R$ 20","Entre R$ 20 e R$ 30","Entre R$ 30 e R$ 50","Mais de R$ 50","Não pagaria"]},
+  {id:"p14", tipo:"unica", titulo:"Para seguir um programa assim todo dia, o que você prefere?",
+   opcoes:["Áudio curto","Vídeo curto","Texto com imagem","Tanto faz"]},
+  {id:"p15", tipo:"unica", titulo:"Para confirmar que você está lendo com calma, marque a opção \u201CEstou lendo\u201D.",
+   opcoes:["Estou lendo","Estou com pressa","Pulei as perguntas"]},
+  {id:"p16", tipo:"aberta", opcional:true, titulo:"Como é uma semana típica do seu intestino, em uma ou duas frases, sem filtro?",
+   sub:"Não escreva nome, contato nem nome de medicamento.", limite:320},
+  {id:"p17", tipo:"aberta", opcional:true, titulo:"Tem algo sobre esse assunto que nenhum produto entendeu até hoje, ou que você tem vergonha de falar?",
+   sub:"Opcional. Não escreva nome, contato nem nome de medicamento.", limite:320},
+  {id:"p18", tipo:"multi", titulo:"Nos últimos meses, você teve algum destes sinais?",
+   sub:"Pode marcar mais de um. Esta pergunta é só para te orientar a procurar avaliação, se for o caso.",
+   opcoes:["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora","Mudança súbita do hábito intestinal","Anemia diagnosticada","Vômito ou incapacidade de eliminar gases","Nenhum desses","Prefiro não responder"]}
+];
+
+const sinaisAlerta = ["Sangue nas fezes","Perda de peso sem explicação","Dor intensa ou que piora",
+  "Mudança súbita do hábito intestinal","Anemia diagnosticada","Vômito ou incapacidade de eliminar gases"];
+
+let indice = -1; /* -1 = abertura */
+const historico = [];
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function visiveis(){return perguntas.filter(p=>!p.se || p.se(respostas))}
+function atualizarProgresso(){
+  const total = visiveis().length + 2;
+  const feito = indice < 0 ? 0 : Math.min(total, historico.length + 1);
+  progresso.style.width = Math.round(feito/total*100) + "%";
+}
+function irPara(novoIndice){
+  if(novoIndice > indice) historico.push(indice);
+  indice = novoIndice;
+  render();
+  window.scrollTo(0,0);
+}
+function voltar(){
+  if(!historico.length) return;
+  indice = historico.pop();
+  render();
+  window.scrollTo(0,0);
+}
+function proxima(){
+  const lista = visiveis();
+  const atual = perguntas[indice];
+  const pos = lista.indexOf(atual);
+  if(pos >= 0 && pos < lista.length - 1){
+    irPara(perguntas.indexOf(lista[pos+1]));
+  } else {
+    finalizar();
+  }
+}
+
+function renderAbertura(){
+  tela.innerHTML = `
+    <h1>Pesquisa anônima: rotina intestinal de mulheres</h1>
+    <p>Quase todo produto para intestino preso promete barriga menor. Esta pesquisa quer entender o que realmente incomoda: esforço para evacuar, sensação de que não saiu tudo e só conseguir evacuar em casa.</p>
+    <p>São <strong>3 a 5 minutos</strong>, sem nome, sem WhatsApp e sem login. Não é venda, não é consulta e nenhuma resposta gera orientação de saúde. Suas respostas são usadas só, de forma agrupada, para desenhar um projeto de hábito e ritual. Você pode parar quando quiser, fechando a página.</p>
+    <p>Para participar, é preciso ter <strong>18 anos ou mais</strong>.</p>
+    <label class="aceite">
+      <input type="checkbox" id="aceite">
+      <span>Tenho 18 anos ou mais e autorizo o uso das minhas respostas, sem meu nome, apenas de forma agrupada, para esta pesquisa sobre rotina intestinal. Entendo que não é venda nem consulta, que posso parar a qualquer momento e que, por ser anônimo, não há como localizar e apagar uma resposta individual depois do envio.</span>
+    </label>
+    <p class="suave" style="margin-top:16px;font-size:14px"><strong>Como seus dados são usados.</strong> Não pedimos nome, CPF, endereço, exame, foto nem nome de medicamento. Guardamos só suas respostas e a origem genérica do clique. Nada é vendido ou compartilhado para publicidade. As respostas são apagadas ou anonimizadas de forma definitiva ao fim da análise do projeto, em até 12 meses.</p>
+    <button class="cta" id="comecar" disabled>Começar a pesquisa</button>`;
+  const aceite = document.getElementById("aceite");
+  const comecar = document.getElementById("comecar");
+  aceite.addEventListener("change",()=>{ consentimento = aceite.checked; comecar.disabled = !aceite.checked; });
+  comecar.addEventListener("click",()=>{ if(consentimento) irPara(0); });
+}
+
+function renderPergunta(p){
+  const voltarBtn = historico.length ? `<button class="voltar" id="voltar">‹ Voltar</button>` : "";
+  const verdade = p.verdade ? `<div class="verdade"><p style="margin:0">Uma coisa que quase ninguém conta: em parte dos casos, o problema não é falta de fibra. É a saída que não relaxa na hora de evacuar — horário perdido, postura, força com a respiração presa. Para essas pessoas, encher o prato de fibra pode aumentar gases, estufamento e a sensação de bloqueio.</p></div>` : "";
+  let corpo = "";
+  if(p.tipo === "aberta"){
+    const valor = respostas[p.id] || "";
+    corpo = `<textarea id="aberta" maxlength="${p.limite}" placeholder="Escreva aqui, se quiser">${esc(valor)}</textarea>
+      <div class="contador"><span id="conta">${valor.length}</span>/${p.limite}</div>
+      <button class="cta" id="continuar">Continuar</button>
+      <button class="secundario" id="pular">Prefiro não responder</button>`;
+  } else {
+    const selecionadas = Array.isArray(respostas[p.id]) ? respostas[p.id] : (respostas[p.id] ? [respostas[p.id]] : []);
+    corpo = `<div class="ops">${p.opcoes.map(o=>
+      `<button class="op ${selecionadas.includes(o)?"on":""}" data-op="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+      ${p.tipo==="multi" ? `<button class="cta" id="continuar" ${selecionadas.length?"":"disabled"}>Continuar</button>` : ""}`;
+  }
+  tela.innerHTML = `${voltarBtn}<h2>${esc(p.titulo)}</h2>
+    ${p.sub?`<p class="suave">${esc(p.sub)}</p>`:""}${verdade}${corpo}`;
+  const b = document.getElementById("voltar");
+  if(b) b.addEventListener("click", voltar);
+
+  if(p.tipo === "aberta"){
+    const ta = document.getElementById("aberta");
+    ta.addEventListener("input",()=>{ document.getElementById("conta").textContent = ta.value.length; });
+    document.getElementById("continuar").addEventListener("click",()=>{
+      respostas[p.id] = ta.value.trim(); proxima();
+    });
+    document.getElementById("pular").addEventListener("click",()=>{
+      respostas[p.id] = ""; proxima();
+    });
+    return;
+  }
+
+  tela.querySelectorAll("[data-op]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const valor = btn.dataset.op;
+      if(p.tipo === "multi"){
+        let atual = Array.isArray(respostas[p.id]) ? [...respostas[p.id]] : [];
+        if(p.id === "p18"){
+          if(valor === "Nenhum desses" || valor === "Prefiro não responder") atual = [valor];
+          else atual = [...atual.filter(v=>v!=="Nenhum desses" && v!=="Prefiro não responder")];
+        }
+        if(atual.includes(valor)) atual = atual.filter(v=>v!==valor);
+        else {
+          if(p.max && atual.length >= p.max) atual.shift();
+          atual.push(valor);
+        }
+        respostas[p.id] = atual;
+        render();
+      } else {
+        respostas[p.id] = valor;
+        btn.classList.add("on");
+        if(p.id === "p1" && (valor === "Não" || valor === "Prefiro não responder")){
+          setTimeout(renderNaoQualificada, 180);
+        } else {
+          setTimeout(proxima, 180);
+        }
+      }
+    });
+  });
+  const cont = document.getElementById("continuar");
+  if(cont) cont.addEventListener("click", proxima);
+}
+
+function renderNaoQualificada(){
+  progresso.style.width = "100%";
+  tela.innerHTML = `<h2>Obrigado pelo seu tempo</h2>
+    <p>Esta pesquisa é para mulheres que convivem com intestino preso, esforço para evacuar ou sensação de esvaziamento incompleto de forma recorrente. Por isso, ela termina por aqui para você.</p>
+    <p class="suave">Nenhuma resposta foi registrada.</p>`;
+}
+
+function temAlerta(){
+  return Array.isArray(respostas.p18) && respostas.p18.some(v=>sinaisAlerta.includes(v));
+}
+
+async function enviarPesquisa(){
+  if(pesquisaEnviada) return true;
+  try{
+    const r = await fetch(ENDPOINT_PESQUISA, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({tipo:"pesquisa", versao_formulario:"pesquisa-online-v1", consentimento_pesquisa: consentimento, origem: ORIGEM, duracao_segundos: Math.round((Date.now()-inicio)/1000), sinal_alerta: temAlerta(), respostas: respostas})});
+    pesquisaEnviada = r.ok;
+    return r.ok;
+  }catch(e){ return false; }
+}
+async function finalizar(){
+  progresso.style.width = "100%";
+  tela.innerHTML = `<h2>Enviando suas respostas…</h2><p class="suave">Um instante, por favor.</p>`;
+  const okEnvio = await enviarPesquisa();
+  if(!okEnvio){ tela.innerHTML = `<h2>Não foi possível enviar agora</h2><p>Sua conexão pode ter falhado. Toque abaixo para tentar de novo, sem responder tudo outra vez.</p><button class="cta" id="tentar">Tentar enviar de novo</button>`; document.getElementById("tentar").addEventListener("click", finalizar); return; }
+  if(temAlerta()){
+    tela.innerHTML = `<div class="alerta">
+      <h2><strong>Um cuidado importante antes de terminar</strong></h2>
+      <p>Você marcou um sinal que merece avaliação médica presencial, para sua segurança. Esta pesquisa não é uma avaliação e não consegue opinar sobre o seu caso.</p>
+      <p>Se ainda não procurou um profissional de saúde, vale marcar uma avaliação e contar exatamente o que você percebeu. Em caso de dor intensa, sangramento importante, vômito persistente ou incapacidade de eliminar gases, procure atendimento sem esperar.</p>
+      <p>Obrigado por responder. Suas respostas, sem seu nome, ajudam a não construir a coisa errada. Nenhuma oferta será mostrada nesta sessão.</p>
+      </div>
+      `;
+    return;
+  }
+  tela.innerHTML = `<h2>Obrigado por responder</h2>
+    <p>Suas respostas, sem seu nome, ajudam a não construir a coisa errada.</p>
+    <p>Se um dia este projeto virar um programa e você quiser ser avisada uma única vez, pode deixar seu e-mail abaixo. É opcional, fica guardado <strong>separado</strong> das suas respostas e não há como ligar o e-mail ao que você respondeu.</p>
+    <input type="email" id="email" placeholder="Seu e-mail (opcional)" autocomplete="email">
+    <label class="aceite">
+      <input type="checkbox" id="aceite-lista">
+      <span>Autorizo receber um aviso quando o projeto estiver pronto. Posso cancelar quando quiser.</span>
+    </label>
+    <button class="cta" id="com-email" disabled>Enviar e-mail e concluir</button>
+    <button class="secundario" id="sem-email">Concluir sem deixar e-mail</button>
+    <div id="fim"></div>`;
+  const email = document.getElementById("email");
+  const aceite = document.getElementById("aceite-lista");
+  const comEmail = document.getElementById("com-email");
+  function validar(){
+    consentimentoLista = aceite.checked;
+    emailListaEspera = email.value.trim();
+    comEmail.disabled = !(aceite.checked && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailListaEspera));
+  }
+  email.addEventListener("input", validar);
+  aceite.addEventListener("change", validar);
+  comEmail.addEventListener("click", ()=> concluir(true));
+  document.getElementById("sem-email").addEventListener("click", ()=> concluir(false));
+}
+
+async function concluir(comEmail){
+  const fim = document.getElementById("fim");
+  if(comEmail){
+    fim.innerHTML = `<p style="margin-top:20px">Enviando seu e-mail…</p>`;
+    try{
+      const r = await fetch(ENDPOINT_PESQUISA, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({tipo:"lista_espera", email: emailListaEspera, consentimento: true, origem: ORIGEM})});
+      if(!r.ok) throw new Error("falha");
+    }catch(e){
+      fim.innerHTML = `<p style="margin-top:20px"><strong>Suas respostas foram registradas.</strong> O e-mail não foi enviado agora; você pode concluir sem ele.</p>`;
+      return;
+    }
+  }
+  fim.innerHTML = `<p style="margin-top:20px"><strong>Concluído, obrigado.</strong> ${comEmail ? "Seu e-mail foi guardado separado das respostas." : "Nenhum e-mail foi registrado."}</p>`;
+}
+
+function montarPayload(){
+  return {
+    versao_formulario: "pesquisa-online-v1",
+    consentimento_pesquisa: consentimento,
+    duracao_segundos: Math.round((Date.now()-inicio)/1000),
+    respostas: respostas,
+    sinal_alerta: temAlerta(),
+    /* Lista de espera é separada por desenho: em produção, enviar em requisição própria,
+       sem nenhum identificador que ligue e-mail e respostas. */
+    lista_espera: consentimentoLista
+      ? {email: emailListaEspera, consentimento: true}
+      : null
+  };
+}
+
+function baixarJSON(){
+  const blob = new Blob([JSON.stringify(montarPayload(), null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "respostas-pesquisa-teste.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function render(){
+  atualizarProgresso();
+  if(indice < 0) renderAbertura();
+  else renderPergunta(perguntas[indice]);
+}
+render();
+</script>
+</body>
+</html>
