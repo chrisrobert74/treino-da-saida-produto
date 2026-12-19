@@ -16,9 +16,9 @@
 <main>
 <p class="badge">Treino da Saída</p><h1>Área de membros</h1><p class="muted">Rotina, hábito e ritual de 21 dias. Acesso liberado após pagamento aprovado, sem trava de IP.</p>
 <section id="auth" class="card"><h2>Entrar ou criar acesso</h2><p>Use o mesmo e-mail da compra e crie sua senha.</p>
-<label>E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@email.com">
-<label>Senha</label><input id="senha" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo de 8 caracteres">
-<button onclick="entrar()">Entrar</button><button class="alt" onclick="cadastrar()">Criar minha senha</button><button class="ghost" onclick="recuperar()">Esqueci minha senha</button>
+<form id="authForm" novalidate><label for="email">E-mail</label><input id="email" required type="email" autocomplete="email" placeholder="voce@email.com">
+<label for="senha">Senha</label><input id="senha" required type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo de 8 caracteres">
+<button type="submit">Entrar</button><button type="button" class="alt" onclick="cadastrar()">Criar minha senha</button><button type="button" class="ghost" onclick="recuperar()">Esqueci minha senha</button></form><section id="novaSenha" class="hidden"><h2>Definir nova senha</h2><form id="resetForm"><label for="senhaNova">Nova senha</label><input id="senhaNova" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo de 8 caracteres"><button type="submit">Salvar nova senha</button></form></section>
 <p id="msg" role="status"></p></section>
 <section id="biblioteca" class="hidden"><div class="card"><h2 id="ola">Sua biblioteca</h2><p id="plano" class="badge"></p><p class="muted">Abra cada material aqui no site ou baixe em PDF pelo botão de impressão da página do material.</p><button class="ghost no-print" onclick="sair()">Sair</button></div>
 <h2>Material do seu plano</h2><div id="materiais" class="grid"></div>
@@ -26,17 +26,75 @@
 <div class="card"><h2>Sinais de alerta</h2><p>Sangue nas fezes, dor intensa, perda de peso sem explicação ou mudança súbita do intestino pedem avaliação profissional. Este programa é educação e bem-estar geral e não substitui profissional de saúde.</p></div></section>
 </main><script>
 const SUPABASE_URL="https://sozhexskslbihursizaf.supabase.co";
-const SUPABASE_ANON_KEY="__SUPABASE_ANON_KEY_PUBLICA__"; // chave pública anon, preencher na implantação; nunca service_role
-const ESSENCIAL=[["Boas-vindas e acesso","entrega/essencial/00-boas-vindas-e-acesso.html"],["Guia dos 21 dias","entrega/essencial/01-guia-21-dias.html"],["Mapa dos 21 dias","entrega/essencial/02-mapa-21-dias.html"],["Diário","entrega/essencial/03-diario.html"],["Cartão do ritual da manhã","entrega/essencial/04-cartao-ritual-manha.html"]];
-const COMPLETO_EXTRA=[["Lista de fibra na medida","entrega/completo/05-lista-fibra-na-medida.html"],["Roteiro de viagem","entrega/completo/06-roteiro-viagem.html"],["Diário guiado e revisão semanal","entrega/completo/07-diario-guiado-revisao-semanal.html"],["Plano de manutenção","entrega/completo/08-plano-manutencao.html"],["Protocolo de semana difícil","entrega/completo/09-protocolo-semana-dificil.html"]];
+const SUPABASE_ANON_KEY="__SUPABASE_ANON_KEY_PUBLICA__"; // PREENCHER NA IMPLANTAÇÃO: chave pública anon do projeto sozhexskslbihursizaf; nunca service_role
+const BASE={
+ essencial:[["Boas-vindas e acesso","essencial/00-boas-vindas-e-acesso.html"],["Guia dos 21 dias","essencial/01-guia-21-dias.html"],["Mapa dos 21 dias","essencial/02-mapa-21-dias.html"],["Diário","essencial/03-diario.html"],["Cartão do ritual da manhã","essencial/04-cartao-ritual-manha.html"]],
+ completo:[["Boas-vindas e acesso","completo/00-boas-vindas-e-acesso.html"],["Guia dos 21 dias","completo/01-guia-21-dias.html"],["Mapa dos 21 dias","completo/02-mapa-21-dias.html"],["Diário","completo/03-diario.html"],["Cartão do ritual da manhã","completo/04-cartao-ritual-manha.html"],["Lista de fibra na medida","completo/05-lista-fibra-na-medida.html"],["Roteiro de viagem","completo/06-roteiro-viagem.html"],["Diário guiado e revisão semanal","completo/07-diario-guiado-revisao-semanal.html"],["Plano de manutenção","completo/08-plano-manutencao.html"],["Protocolo de semana difícil","completo/09-protocolo-semana-dificil.html"]]
+};
 const $=id=>document.getElementById(id);
+let tokenAtual=localStorage.getItem("tds_token")||"";
 function msg(t){$("msg").textContent=t}
-async function api(path,body,token){const r=await fetch(SUPABASE_URL+path,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||"Não foi possível concluir. Confira os dados.");return d}
-async function cadastrar(){try{await api("/auth/v1/signup",{email:$("email").value.trim(),password:$("senha").value});msg("Conta criada. Confirme o e-mail se solicitado e entre com sua senha. O material libera após o pagamento aprovado no mesmo e-mail.")}catch(e){msg(e.message)}}
-async function entrar(){try{const d=await api("/auth/v1/token?grant_type=password",{email:$("email").value.trim(),password:$("senha").value});localStorage.setItem("tds_token",d.access_token);await carregar(d.access_token)}catch(e){msg(e.message)}}
-async function recuperar(){try{await api("/auth/v1/recover",{email:$("email").value.trim()});msg("Se o e-mail estiver cadastrado, enviamos o link de recuperação.")}catch(e){msg(e.message)}}
-async function carregar(token){const r=await fetch(SUPABASE_URL+"/rest/v1/acessos?select=plano,status&status=eq.ativo",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token}});const rows=await r.json();if(!rows.length){msg("Login confirmado, mas nenhum pagamento aprovado foi encontrado para este e-mail. Confira se comprou com o mesmo e-mail.");return}const plano=rows.some(x=>x.plano==="completo")?"completo":"essencial";mostrar(plano)}
-function mostrar(plano){$("auth").classList.add("hidden");$("biblioteca").classList.remove("hidden");$("plano").textContent="Plano "+(plano==="completo"?"Completo":"Essencial");const itens=plano==="completo"?ESSENCIAL.concat(COMPLETO_EXTRA):ESSENCIAL;$("materiais").innerHTML=itens.map(([t,u])=>`<article class="card"><h3>${t}</h3><a class="btn" href="${u}">Abrir no site</a><a class="btn alt" href="${u}" target="_blank" rel="noopener">Baixar em PDF</a><p class="muted">Na página aberta, use Imprimir e Salvar como PDF.</p></article>`).join("");if(plano==="completo"){$("audiosWrap").classList.remove("hidden");$("audios").innerHTML=Array.from({length:21},(_,i)=>{const n=String(i+1).padStart(2,"0");return `<article class="card"><h3>Dia ${i+1}</h3><audio controls preload="none" src="entrega/completo/audios/dia-${n}.mp3"></audio></article>`}).join("")}}
-function sair(){localStorage.removeItem("tds_token");location.reload()}
-const t=localStorage.getItem("tds_token");if(t)carregar(t).catch(()=>localStorage.removeItem("tds_token"));
+function validar(senhaObrigatoria=true){
+ const email=$("email").value.trim(), senha=$("senha").value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("Informe um e-mail válido, o mesmo da compra.");$("email").focus();return null}
+ if(senhaObrigatoria && senha.length<8){msg("A senha precisa ter pelo menos 8 caracteres.");$("senha").focus();return null}
+ return {email,password:senha}
+}
+async function lerResposta(r){
+ const texto=await r.text(); let d={};
+ try{d=texto?JSON.parse(texto):{}}catch{d={message:texto}}
+ if(!r.ok) throw new Error(d.msg||d.message||d.error_description||d.error||("Erro "+r.status+". Tente novamente."));
+ return d
+}
+async function api(path,body,token,method="POST"){
+ const r=await fetch(SUPABASE_URL+path,{method,headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined});
+ return lerResposta(r)
+}
+const retorno=()=>location.origin+location.pathname;
+async function cadastrar(){const v=validar();if(!v)return;try{await api("/auth/v1/signup",{...v,email_redirect_to:retorno()});msg("Conta criada. Se pedirmos confirmação, abra o link enviado ao seu e-mail e depois entre aqui. O material libera após o pagamento aprovado no mesmo e-mail.")}catch(e){msg(e.message)}}
+async function entrar(ev){if(ev)ev.preventDefault();const v=validar();if(!v)return;try{const d=await api("/auth/v1/token?grant_type=password",v);tokenAtual=d.access_token;localStorage.setItem("tds_token",tokenAtual);await carregar(tokenAtual)}catch(e){msg(e.message)}}
+async function recuperar(){const v=validar(false);if(!v)return;try{await api("/auth/v1/recover",{email:v.email,redirect_to:retorno()});msg("Se o e-mail estiver cadastrado, enviamos o link de recuperação. Abra o link e defina a nova senha aqui.")}catch(e){msg(e.message)}}
+async function carregar(token){
+ const r=await fetch(SUPABASE_URL+"/rest/v1/acessos?select=plano,ativo&ativo=eq.true",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+token}});
+ const rows=await lerResposta(r);
+ if(!Array.isArray(rows)||!rows.length){msg("Login confirmado, mas nenhum pagamento aprovado e ativo foi encontrado para este e-mail. Confira se comprou com o mesmo e-mail ou aguarde alguns minutos.");return}
+ mostrar(rows.some(x=>x.plano==="completo")?"completo":"essencial")
+}
+async function urlAssinada(caminho){
+ const d=await api("/functions/v1/url-assinada-material",{caminho,path:caminho},tokenAtual);
+ const url=d.url||d.signedUrl||d.signed_url||d.data?.signedUrl;
+ if(!url) throw new Error("Não foi possível liberar este material agora.");
+ return url
+}
+async function abrirMaterial(caminho,botao){
+ botao.disabled=true; const original=botao.textContent; botao.textContent="Liberando…";
+ try{window.open(await urlAssinada(caminho),"_blank","noopener")}catch(e){msg(e.message)}finally{botao.disabled=false;botao.textContent=original}
+}
+function mostrar(plano){
+ $("auth").classList.add("hidden");$("biblioteca").classList.remove("hidden");
+ $("plano").textContent="Plano "+(plano==="completo"?"Completo":"Essencial");
+ $("materiais").innerHTML=BASE[plano].map(([t,c])=>`<article class="card"><h3>${t}</h3><button type="button" data-caminho="${c}">Abrir material</button><p class="muted">Link temporário e pessoal. Na página aberta, use Imprimir e Salvar como PDF se quiser guardar.</p></article>`).join("");
+ document.querySelectorAll("[data-caminho]").forEach(b=>b.addEventListener("click",()=>abrirMaterial(b.dataset.caminho,b)));
+ if(plano==="completo"){
+  $("audiosWrap").classList.remove("hidden");
+  $("audios").innerHTML=Array.from({length:21},(_,i)=>{const n=String(i+1).padStart(2,"0");return `<article class="card"><h3>Dia ${i+1}</h3><button type="button" data-audio="completo/audios/dia-${n}.mp3">Ouvir áudio</button><div class="audio-slot"></div></article>`}).join("");
+  document.querySelectorAll("[data-audio]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;b.textContent="Liberando…";try{const url=await urlAssinada(b.dataset.audio);b.nextElementSibling.innerHTML=`<audio controls autoplay src="${url}"></audio>`;b.remove()}catch(e){msg(e.message);b.disabled=false;b.textContent="Ouvir áudio"}}))
+ }
+}
+function sair(){localStorage.removeItem("tds_token");tokenAtual="";location.reload()}
+$("authForm").addEventListener("submit",entrar);
+$("resetForm").addEventListener("submit",async ev=>{
+ ev.preventDefault(); const senha=$("senhaNova").value;
+ if(senha.length<8){msg("A nova senha precisa ter pelo menos 8 caracteres.");return}
+ try{await api("/auth/v1/user",{password:senha},tokenAtual,"PUT");msg("Senha atualizada. Agora entre com a nova senha.");$("novaSenha").classList.add("hidden");history.replaceState(null,"",location.pathname)}catch(e){msg(e.message)}
+});
+(function retornoAuth(){
+ const hash=new URLSearchParams(location.hash.slice(1));
+ const access=hash.get("access_token"), tipo=hash.get("type");
+ if(access){tokenAtual=access;localStorage.setItem("tds_token",access);
+  if(tipo==="recovery"){$("novaSenha").classList.remove("hidden");msg("Link confirmado. Defina sua nova senha abaixo.")}
+  else{msg("E-mail confirmado. Carregando sua biblioteca…");carregar(access).catch(e=>msg(e.message))}
+  history.replaceState(null,"",location.pathname+(tipo==="recovery"?"#nova-senha":""));
+ }else if(tokenAtual){carregar(tokenAtual).catch(()=>{localStorage.removeItem("tds_token");tokenAtual=""})}
+})();
 </script></body></html>
