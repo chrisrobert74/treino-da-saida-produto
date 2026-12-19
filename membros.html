@@ -68,7 +68,7 @@ async function urlAssinada(caminho){
 }
 async function abrirMaterial(caminho,botao){
  botao.disabled=true; const original=botao.textContent; botao.textContent="Liberando…";
- try{window.open(await urlAssinada(caminho),"_blank","noopener")}catch(e){msg(e.message)}finally{botao.disabled=false;botao.textContent=original}
+ try{const janela=window.open("","_blank");const url=await urlAssinada(caminho);const r=await fetch(url);if(!r.ok)throw new Error("Não foi possível abrir este material agora.");const html=await r.text();const blobUrl=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));if(janela){janela.opener=null;janela.location.href=blobUrl}else{window.open(blobUrl,"_blank","noopener")}}catch(e){msg(e.message)}finally{botao.disabled=false;botao.textContent=original}
 }
 function mostrar(plano){
  $("auth").classList.add("hidden");$("biblioteca").classList.remove("hidden");
