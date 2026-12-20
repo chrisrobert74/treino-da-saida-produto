@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400..800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#FAF6EF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233E5C4B'/%3E%3Cpath d='M18 50V32a14 14 0 0 1 28 0v18z' fill='%23FAF6EF'/%3E%3Ccircle cx='32' cy='38' r='6' fill='%23C97B5A'/%3E%3C/svg%3E">
 <style>
 :root{
   --creme:#FAF6EF; --salvia:#3E5C4B; --terracota:#C97B5A;
@@ -37,6 +36,7 @@ body.oferta main{width:min(880px,100% - 40px)}
 body.oferta main>h1,body.oferta main>p,body.oferta main>ul,body.oferta main>h2,body.oferta .bloco,body.oferta details{
   max-width:680px;margin-left:auto;margin-right:auto}
 
+.logo-hero{display:block;width:min(168px,44vw);aspect-ratio:4/5;object-fit:cover;object-position:center 42%;margin:2px auto 22px;border:6px solid var(--cartao);border-radius:999px 999px 28px 28px;box-shadow:var(--sombra),0 0 0 1px var(--linha)}
 /* marca com filetes */
 .marca{display:flex;align-items:center;gap:16px;text-align:center;
   letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:700;
@@ -228,8 +228,8 @@ footer a:hover{color:var(--creme)}
 .menu{position:sticky;top:0;z-index:50;background:rgba(250,246,239,.96);backdrop-filter:blur(8px);border-bottom:1px solid #E3D9C6;padding:12px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-family:Inter,system-ui,sans-serif}
 .menu a{color:#3E5C4B;text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 14px;border-radius:999px}
 .menu a:hover,.menu a.ativo{background:#3E5C4B;color:#FAF6EF}
-.menu .marca-menu{font-family:Fraunces,Georgia,serif;margin-right:auto;color:#3E5C4B}
-@media(max-width:640px){.menu .marca-menu{width:100%;text-align:center;margin:0}}
+.menu{align-items:center}.menu .marca-menu{font-family:Fraunces,Georgia,serif;margin-right:auto;color:#3E5C4B;display:inline-flex;align-items:center;gap:10px;font-size:1.08rem}.menu .marca-menu img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 38%;border:2px solid #FFFDF8;box-shadow:0 4px 14px rgba(62,92,75,.28);flex:0 0 auto}
+@media(max-width:640px){.menu .marca-menu{width:100%;justify-content:center;text-align:center;margin:0}}
 
 /* quiz embutido na home */
 .quiz-card{background:var(--cartao);border:2px solid var(--salvia);border-radius:26px;padding:clamp(24px,4.5vw,34px);margin:34px auto 10px;max-width:680px;box-shadow:var(--sombra);scroll-margin-top:90px}
@@ -266,9 +266,10 @@ footer a:hover{color:var(--creme)}
 <meta name="theme-color" content="#3E5C4B">
 </head>
 <body class="oferta">
-<nav class="menu" aria-label="Menu principal"><span class="marca-menu">Treino da Saída</span><a class="ativo" href="index.html">Início</a><a href="quiz.html">Quiz</a><a href="pesquisa.html">Pesquisa</a><a href="membros.html">Área de membros</a></nav>
+<nav class="menu" aria-label="Menu principal"><span class="marca-menu"><img src="logo-treino-da-saida.jpg" alt="" width="40" height="40">Treino da Saída</span><a class="ativo" href="index.html">Início</a><a href="quiz.html">Quiz</a><a href="pesquisa.html">Pesquisa</a><a href="membros.html">Área de membros</a></nav>
 
 <main>
+<img class="logo-hero" src="logo-treino-da-saida.jpg" alt="Porta verde aberta para um caminho ensolarado, logo do Treino da Saída" width="960" height="960">
 <p class="marca">Treino da Saída · 21 dias</p>
 <h1>Nem sempre é o que entra. Às vezes, é a <em>saída</em> que aprendeu a travar.</h1>
 <p class="sub">Um ritual guiado de 21 dias, de 5 a 12 minutos por dia, para organizar horário, postura confortável, respiração, relaxamento geral, fibra dos alimentos na medida, água ao longo do dia e movimento curto — com um diário simples para enxergar o seu padrão.</p>
